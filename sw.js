@@ -4,7 +4,7 @@
    殼件（css／icons／manifest）走快取優先。 */
 /* 殼件（base.css 等）是「快取優先、背景更新」：改了 CSS 的那一次部署，使用者會先看到舊的，
    下次才換新。所以**只要動到 SHELL 裡的檔案就要把 V 往上加**，activate 會清掉舊快取、整批重抓。 */
-const V = 'sixways-v2';
+const V = 'sixways-v3';
 const SHELL = ['./', './index.html', './base.css', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

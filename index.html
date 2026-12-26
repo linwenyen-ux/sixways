@@ -200,6 +200,62 @@ text-overflow:ellipsis;white-space:nowrap}
 .three .g{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.tube.shaking,.slip{animation:none}}
 
+/* ── 擲筊：求籤的請示步驟 ──
+   兩塊筊各自一平面一凸面，互相獨立 → 聖筊 50%、笑筊 25%、陰筊 25%，
+   就是真實的機率，沒有動手腳。擲筊只決定「這支算不算數」，
+   不會改變抽到哪一檔，也不會改籤面。                                   */
+.steps{display:flex;gap:6px;margin:0 2px 10px;font-size:11.5px;color:var(--muted)}
+.steps span{flex:1;text-align:center;padding:5px 2px;border-radius:8px;
+background:var(--inset);border:1px solid var(--line);white-space:nowrap}
+.steps span.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.steps span.done{color:var(--good);border-color:rgba(46,158,91,.4)}
+.jiao{border:1px solid var(--line);border-radius:16px;background:var(--card);
+box-shadow:var(--sh);padding:14px 14px 12px;margin:0 2px 12px}
+.jiao .jno{font-size:15px;font-weight:700;margin-bottom:3px}
+.jiao .jno b{font-size:19px;letter-spacing:.04em}
+.jiao .jhint{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:11px}
+.jblk{display:flex;gap:16px;justify-content:center;margin:4px 0 12px;perspective:600px}
+.blk{width:58px;height:40px;border-radius:58px 58px 9px 9px;border:1px solid var(--line);
+background:linear-gradient(180deg,#b4452f,#8d3322);display:flex;align-items:flex-end;
+justify-content:center;padding-bottom:5px;color:#f7e6cf;font-size:12px;font-weight:800;
+letter-spacing:.08em;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.blk.flat{border-radius:9px;background:linear-gradient(180deg,#d9c9a3,#b9a378);color:#5a4a2c}
+.blk.q{background:linear-gradient(180deg,var(--chip),var(--inset));color:var(--muted);
+border-radius:58px 58px 9px 9px}
+.jblk.tossing .blk{animation:toss .6s cubic-bezier(.36,.07,.19,.97)}
+.jblk.tossing .blk:last-child{animation-delay:.07s}
+@keyframes toss{0%{transform:translateY(0) rotate(0)}
+35%{transform:translateY(-26px) rotate(160deg)}
+70%{transform:translateY(-8px) rotate(330deg)}
+100%{transform:translateY(0) rotate(360deg)}}
+.jres{border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:11px;
+border:1px solid var(--line)}
+.jres b{font-size:16px;letter-spacing:.08em;display:block;margin-bottom:2px}
+.jres.ok{border-color:rgba(46,158,91,.45);background:rgba(46,158,91,.08)}
+.jres.ok b{color:var(--good)}
+.jres.warn{border-color:rgba(224,138,30,.45);background:rgba(224,138,30,.08)}
+.jres.warn b{color:var(--warn)}
+.jres.bad{border-color:rgba(217,75,75,.45);background:rgba(217,75,75,.08)}
+.jres.bad b{color:var(--bad)}
+
+.jres.sealed{margin:0 2px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.jres.sealed b{display:inline;margin:0 6px 0 0}
+.jres .bs{display:inline-flex;gap:7px;margin:0 8px 0 2px}
+.jres .blk{width:34px;height:24px;font-size:10px;padding-bottom:3px;border-radius:34px 34px 6px 6px}
+.jres .blk.flat{border-radius:6px}
+
+/* ── 籤號與四句籤詩 ── */
+.omen .no{font-size:12.5px;font-weight:800;letter-spacing:.08em;padding:2px 9px;
+border-radius:999px;background:var(--inset);border:1px solid var(--line);color:var(--muted);
+flex:0 0 auto}
+.verse{margin:11px 0 9px;padding:11px 12px;border-radius:11px;background:var(--inset);
+border:1px dashed var(--line);font-family:"Noto Serif TC","Songti TC","Source Han Serif TC",
+"PingFang TC",serif;font-size:15.5px;line-height:2.05;letter-spacing:.12em;text-align:center}
+.verse div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omen .jie{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:2px}
+@media (max-width:360px){.verse{font-size:14px;letter-spacing:.06em}}
+@media (prefers-reduced-motion:reduce){.jblk.tossing .blk{animation:none}}
+
 /* ── 籤準不準 ── */
 .acc{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 2px 8px;
 border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -317,6 +373,9 @@ var S={
   histAll:false, histOpen:null,
   anim: LS.get('sx.anim',true),                 /* 搖籤動畫，設定頁可關 */
   shake:LS.get('sx.shake',false),               /* 搖手機抽籤，預設關 */
+  jiao: LS.get('sx.jiao',true),                 /* 擲筊請示，預設開；關掉就是搖完直接看 */
+  cand: null,                                   /* 已出筒、等擲筊請示的那一支（還沒揭曉內容） */
+  jr:   null,                                   /* 上一次的筊象 {a,b,r} */
   ask:null, three:null, poolN:40,
   flip:false, drawn:null
 };
@@ -801,6 +860,36 @@ var POEMS={
       '市場整批趴下的時候，名單才長這樣。']
 };
 function hashStr(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h)}
+/* 四句籤詩：七言四句，和 POEMS 的白話一句分工——詩在上、白話當「解曰」在下。
+   內容刻意不給承諾也不給建議，只把規則的意思寫成詩（例如異籤那句「平均來自眾非誰」，
+   對應的就是宜忌裡「平均來自一整批，不是某一檔」）。 */
+var VERSES={
+ '吉':[['三條齊備月初明','門啟人行路未平','訊到未言勝與負','明朝開盤自分明'],
+      ['燈懸高處照前程','照見來路未照平','規既立成休更改','輸贏留待後來評'],
+      ['風信已回帆可張','張帆不保水無浪','條條款款皆相合','餘事都歸後日量']],
+ '平':[['水到堤前尚半分','半分亦是隔山雲','名雖在冊號未喚','且守鈴聲莫自奔'],
+      ['將近未穿一線間','一線之間不可攀','明日收盤方見數','今朝且作等閒看'],
+      ['鼓響人猶未到門','到門方可論晨昏','莫將快到當已到','門檻每朝自更新']],
+ '凶':[['退鼓先鳴莫與爭','此回合裡且收兵','非關眼拙風先轉','守約離場是本情'],
+      ['訊落如葉莫逆攀','逆攀徒惹一身寒','停損不是輸於市','只是依約退三關'],
+      ['門已掩時休再推','推門不見舊時暉','規則寫明今日退','明朝開盤各自歸']],
+ '異':[['滿城俱跌此時奇','人少路口載天機','一年難得三五日','平均來自眾非誰'],
+      ['眾木同傾見林形','林形不是一枝名','此日歷來多異數','異數仍須待日明'],
+      ['潮退灘頭石盡顯','石多不保顆顆堅','名單長時因市冷','冷暖還須各自驗']]
+};
+/* 籤號：六十甲子籤的筒數。和籤詩一樣用 hash，所以同一天同一檔永遠同一號，重畫不會變；
+   另外加鹽避免號碼和詩完全綁在一起。 */
+function slipNo(id){return hashStr('no|'+(M()||{}).date+'|'+id)%60+1}
+function verseOf(lv,id){var a=VERSES[lv]||VERSES['平'];return a[hashStr('v|'+(M()||{}).date+'|'+id)%a.length]}
+/* 擲筊：兩塊筊各自獨立，平面朝上記 true。
+   一平一凸＝聖筊（50%）、兩平＝笑筊（25%）、兩凸＝陰筊（25%）——真實機率，沒有動手腳。
+   ⚠️ 擲筊只決定「這一支算不算數」，不會改變抽到哪一檔，也不會改籤面。
+   重擲是整支放回重抽，拒絕與抽到哪一檔無關，所以最後的分布仍然是均勻的。 */
+function tossJiao(){var a=Math.random()<0.5,b=Math.random()<0.5;
+  return {a:a,b:b,r:(a!==b)?'聖':(a?'笑':'陰')}}
+var JTXT={'聖':['ok','聖筊','一平一凸，神明應允——這一支就是給你的。'],
+          '笑':['warn','笑筊','兩面皆平，神明笑而不答。依古例放回籤筒，重搖一支。'],
+          '陰':['bad','陰筊','兩面皆凸，不是這一支。放回去重搖。']};
 /* 同一天同一檔固定同一首，重畫不會換；不同檔會不一樣 */
 function poemOf(lv,id){var a=POEMS[lv]||POEMS['平'];return a[hashStr((M()||{}).date+'|'+id)%a.length]}
 /* 宜／忌直接從規則翻譯，不是建議，是把規則講成人話 */
@@ -824,9 +913,11 @@ function omenCard(id,slip){
   var o=omen(id);if(!o)return '';
   var yj=yiji(o,id);
   return '<div class="omen '+o.cls+(slip?' slip':'')+'"><div class="oh"><span class="lv">'+o.lv+'</span>'
+    +'<span class="no">第 '+slipNo(id)+' 籤</span>'
     +'<span class="sy">'+showNm(id)+badges(id)+'</span></div>'
     +'<div class="tag">'+o.tag+'</div>'
-    +'<div class="poem">'+esc(poemOf(o.lv,id))+'</div>'
+    +'<div class="verse">'+verseOf(o.lv,id).map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>'
+    +'<div class="jie">解曰</div><div class="poem">'+esc(poemOf(o.lv,id))+'</div>'
     +'<div class="yj">'+yj.map(function(a){return '<div class="'+(a[0]==='宜'?'y':'j')+'"><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('')+'</div></div>';
 }
 /* 抽到的檔不一定在策略池裡（沒有位階／量比／六面向），所以一律補上 CCI 這一組一定有的數字 */
@@ -867,6 +958,107 @@ function shakeThen(cb){
   buzz([10,55,10,55,20]);
   setTimeout(function(){el.classList.remove('shaking');cb()},740);
 }
+/* ── 籤紙：把這一支籤畫成一張傳統籤紙存成 PNG ──
+   純前端 canvas，什麼都不上傳。頁面是深色的，但籤紙刻意走紙本樣式（米色底、紅框），
+   存下來當圖片看比套深色主題好認。
+   ⚠️ iOS Safari 對 a.download 支援不完整，可能變成直接開新分頁顯示圖片——
+   所以提示文字要寫「若直接開啟，長按圖片即可儲存」，不要假裝一定會下載。 */
+function cvRound(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+/* 中文沒有空白可斷，逐字量寬度換行；回傳下一行的 y */
+function cvWrap(g,t,x,y,maxw,lh){
+  var line='',n=0;t=String(t==null?'':t);
+  for(var i=0;i<t.length;i++){
+    var tst=line+t.charAt(i);
+    if(g.measureText(tst).width>maxw&&line){g.fillText(line,x,y+n*lh);n++;line=t.charAt(i)}
+    else line=tst;
+  }
+  if(line){g.fillText(line,x,y+n*lh);n++}
+  return y+n*lh;
+}
+function slipPNG(id){
+  var o=omen(id),m=M();if(!o||!m)return;
+  var W=900,H=1340,c=document.createElement('canvas');c.width=W;c.height=H;
+  var g=c.getContext('2d');if(!g){toast('這個瀏覽器不支援存圖','bad');return}
+  var PAPER='#f4e8cd',INK='#2b2118',RED='#a8342a',DIM='#8a7a62';
+  var lc=({'吉':'#1f7a46','平':'#9a6410','凶':'#a8342a','異':'#6b47a8'})[o.lv]||INK;
+  var SER='"Noto Serif TC","Songti TC","Source Han Serif TC","PingFang TC",serif';
+  var SAN='"PingFang TC","Noto Sans TC",-apple-system,sans-serif';
+  g.fillStyle=PAPER;g.fillRect(0,0,W,H);
+  g.strokeStyle=RED;g.lineWidth=7;g.strokeRect(26,26,W-52,H-52);
+  g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
+  g.textAlign='center';
+  g.fillStyle=DIM;g.font='500 26px '+SAN;
+  g.fillText(m.label+' ・ 訊號日 '+m.date,W/2,112);
+  g.fillStyle=RED;g.font='800 74px '+SER;g.fillText('第 '+slipNo(id)+' 籤',W/2,210);
+  g.fillStyle=lc;cvRound(g,W/2-62,250,124,124,16);g.fill();
+  g.fillStyle=PAPER;g.font='800 74px '+SER;g.fillText(o.lv,W/2,336);
+  g.fillStyle=INK;g.font='700 40px '+SAN;
+  g.fillText(S.mkt==='tw'?(nameOf(id)+'　'+id):id,W/2,438);
+  g.fillStyle=DIM;g.font='400 24px '+SAN;cvWrap(g,o.tag,W/2,482,W-200,34);
+  g.fillStyle=INK;g.font='600 50px '+SER;
+  verseOf(o.lv,id).forEach(function(l,i){g.fillText(l,W/2,586+i*86)});
+  g.strokeStyle='#cbb892';g.lineWidth=2;
+  g.beginPath();g.moveTo(150,958);g.lineTo(W-150,958);g.stroke();
+  g.fillStyle=lc;g.font='700 28px '+SAN;g.fillText('解　曰',W/2,1002);
+  g.fillStyle=INK;g.font='400 30px '+SAN;cvWrap(g,poemOf(o.lv,id),W/2,1048,W-220,44);
+  g.fillStyle=DIM;g.font='400 21px '+SAN;
+  cvWrap(g,'籤面由既有規則判定，不加新邏輯；擲筊只是儀式，不影響判定。規則判定結果，不構成投資建議。',
+    W/2,1188,W-200,30);
+  g.fillText('linwenyen-ux.github.io/sixways',W/2,1276);
+  var done=function(b){
+    if(!b){toast('這個瀏覽器不支援存圖','bad');return}
+    var u=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=u;a.download='戰情籤_第'+slipNo(id)+'籤_'+id+'.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    toast('✓ 籤紙已存成圖片（若是直接開啟，長按即可儲存）','ok');buzz([14,40,18]);
+  };
+  if(c.toBlob)c.toBlob(done,'image/png');
+  else done(null);
+}
+
+/* 擲筊區塊：籤已出筒但先只給籤號，請示過了才揭曉籤面——和真的求籤一樣。 */
+function jFace(v){return v==null?'<span class="blk q">？</span>'
+  :'<span class="blk'+(v?' flat':'')+'">'+(v?'平':'凸')+'</span>'}
+function jiaoBlock(){
+  var j=S.jr,P=['<div class="jiao">'];
+  P.push('<div class="jno">籤已出筒 ・ <b>第 '+slipNo(S.cand)+' 籤</b></div>');
+  P.push('<div class="jhint">依古例要擲筊請示這一支是不是給你的：<b>聖筊</b>才算數，'
+    +'笑筊與陰筊都放回籤筒重搖。'
+    +'<br>擲筊只決定這一支算不算數，<b>不會改變抽到哪一檔，也不會改籤面</b>；'
+    +'放回重搖是整支換掉，所以最後的分布仍然是均勻的。</div>');
+  P.push('<div class="jblk" id="jblocks">'+jFace(j?j.a:null)+jFace(j?j.b:null)+'</div>');
+  if(j){var t=JTXT[j.r];P.push('<div class="jres '+t[0]+'"><b>'+t[1]+'</b>'+t[2]+'</div>')}
+  P.push('<div class="sacts">'
+    +(j&&j.r!=='聖'?'<button class="btn pri" id="btnRe" type="button">放回去，再搖一支</button>'
+                   :'<button class="btn pri" id="btnJ" type="button">擲筊</button>')
+    +'<button class="btn" id="btnSkip" type="button">不擲筊，直接看</button></div>');
+  P.push('</div>');return P.join('');
+}
+function doJiao(){
+  if(!S.cand)return;
+  var t=tossJiao(),el=$('#jblocks');
+  var fin=function(){
+    S.jr=t;
+    if(t.r==='聖'){S.drawn=S.cand;S.cand=null;buzz([14,40,18])}else buzz([26,60,26]);
+    renderDraw();
+    var c=$('#pg-draw .omen')||$('#pg-draw .jres');if(c)c.scrollIntoView({block:'center'});
+  };
+  if(!S.anim||reduceMotion()||!el){fin();return}
+  el.classList.remove('tossing');void el.offsetWidth;el.classList.add('tossing');
+  buzz([10,40,10]);
+  setTimeout(function(){el.classList.remove('tossing');fin()},620);
+}
+/* 求籤的四個步驟，讓流程看得出先後；沒開擲筊就只有三步 */
+function stepBar(){
+  var L=S.jiao?['問事','搖筒','擲筊','解籤']:['問事','搖筒','解籤'];
+  var k=S.drawn?L.length:(S.cand?3:(S.ask?2:1));
+  return '<div class="steps">'+L.map(function(t,i){var n=i+1;
+    return '<span class="'+(n===k?'on':(n<k?'done':''))+'">'+n+' '+t+'</span>'}).join('')+'</div>';
+}
+
 /* ── 搖手機抽籤 ──
    iOS 13+ 的 DeviceMotionEvent 多了 requestPermission()，必須在使用者手勢裡呼叫，會跳系統對話框；
    Android Chrome 沒有這個方法，HTTPS 下直接就能監聽。所以這裡用**有沒有那個方法**來分流，
@@ -933,6 +1125,7 @@ function answer(k){
 function renderDraw(){
   var m=M(),pool=drawPool(),P=[];
   P.push('<h2>求籤</h2>');
+  P.push(stepBar());
   P.push('<div class="ask">'+ASKS.map(function(a){
     return '<button type="button" data-ask="'+a[0]+'" aria-pressed="'+(S.ask===a[0])+'"><span class="e">'+a[1]+'</span><span class="q">'+a[2]+'</span><span class="e">›</span></button>'}).join('')+'</div>');
   if(S.ask&&S.ask!=='what')P.push(answer(S.ask));
@@ -944,9 +1137,10 @@ function renderDraw(){
     +'・<b>平</b> 待金叉 '+mx.ng+'、待死叉 '+mx.nd+(mx.gn?'、金叉未滿三條件 '+mx.gn:'')
     +'<span style="flex-basis:100%">抽到什麼面，是今天市場本來的比例決定的，不是手氣。</span></div>');
   P.push('<div class="shrine"><div class="tube" id="tube" aria-hidden="true"><i>籤</i></div><div class="sacts">'
-    +'<button class="btn pri" id="btnDo" type="button">'+(S.drawn||S.three?'再搖一籤':'搖一籤')+'</button>'
+    +'<button class="btn pri" id="btnDo" type="button">'+(S.drawn||S.three||S.cand?'再搖一籤':'搖一籤')+'</button>'
     +'<button class="btn" id="btn3" type="button">抽三支比較</button></div></div>');
   if(S.shake&&shakeBound)P.push('<div class="hint" style="margin-top:-8px">也可以直接<b>搖手機</b>抽一籤（只在這一頁有效）。</div>');
+  if(S.cand)P.push(jiaoBlock());
   if(S.three&&S.three.length){
     P.push('<div class="three">'+S.three.map(function(i){var o=omen(i)||{lv:'—',cls:'mid'};
       return '<button type="button" class="'+o.cls+'" data-pick="'+esc(i)+'" aria-pressed="'+(S.drawn===i)+'">'
@@ -955,11 +1149,16 @@ function renderDraw(){
     P.push('<div class="hint" style="margin-top:-4px">點一張看完整的籤。三支都是從同一個池子隨機抽的，<b>並列不代表誰比較好</b>。</div>');
   }
   if(S.drawn){
+    /* 聖筊是整個儀式的那一下，卡片一出來就把它收掉的話等於沒發生過 */
+    if(S.jr&&S.jr.r==='聖')P.push('<div class="jres ok sealed"><b>聖筊</b>'
+      +'<span class="bs">'+jFace(S.jr.a)+jFace(S.jr.b)+'</span>'
+      +'神明應允——第 '+slipNo(S.drawn)+' 籤就是這一支。</div>');
     P.push(omenCard(S.drawn,true));
     P.push(drawStock(S.drawn));
     P.push(cciCard(S.drawn));
     P.push('<div class="acts" style="margin:0 2px 10px">'+pBtn(S.drawn)
       +'<button class="btn" id="btnWx" type="button">'+(isWatch(S.drawn)?'已在觀察':'加入觀察')+'</button>'
+      +'<button class="btn" id="btnImg" type="button">存成籤紙</button>'
       +'<button class="btn" id="btnOpen" type="button">看完整詳情</button></div>');
   }
   P.push('<div class="disc">籤面由這一檔已經算好的訊號狀態決定，不加任何新邏輯。規則判定結果，不構成投資建議。</div>');
@@ -970,24 +1169,36 @@ function renderDraw(){
     S.ask=(S.ask===k?null:k);renderDraw();})});
   $('#btnDo').addEventListener('click',doDraw);
   $('#btn3').addEventListener('click',doDraw3);
+  var bj=$('#btnJ');if(bj)bj.addEventListener('click',doJiao);
+  var br=$('#btnRe');if(br)br.addEventListener('click',doDraw);
+  var bk=$('#btnSkip');if(bk)bk.addEventListener('click',function(){
+    S.drawn=S.cand;S.cand=null;S.jr=null;buzz(18);renderDraw();
+    var c=$('#pg-draw .omen');if(c)c.scrollIntoView({block:'center'})});
   $$('[data-pick]',el).forEach(function(b){b.addEventListener('click',function(){
     S.drawn=b.dataset.pick;buzz(18);renderDraw()})});
   var w=$('#btnWx');if(w)w.addEventListener('click',function(){
     if(isWatch(S.drawn)){toast('已經在觀察清單裡','warn');return}
     var a=S.wx[S.mkt]||(S.wx[S.mkt]=[]);a.push(S.drawn);LS.set('sx.wx',S.wx);
     buzz([14,40,18]);toast('✓ '+S.drawn+' 已加入觀察','ok');renderDraw()});
+  var im=$('#btnImg');if(im)im.addEventListener('click',function(){slipPNG(S.drawn)});
   var o=$('#btnOpen');if(o)o.addEventListener('click',function(){openDetail(S.drawn)});
 }
 function doDraw(){
   var pool=drawPool();
   if(!pool.length){toast('今天沒有可動作的標的','warn');return}
-  shakeThen(function(){S.three=null;S.drawn=pick(pool).id;renderDraw();
+  shakeThen(function(){
+    S.three=null;S.jr=null;
+    var id=pick(pool).id;
+    if(S.jiao){S.cand=id;S.drawn=null;renderDraw();
+      var j=$('#pg-draw .jiao');if(j)j.scrollIntoView({block:'center'});return}
+    S.cand=null;S.drawn=id;renderDraw();
     var c=$('#pg-draw .omen');if(c)c.scrollIntoView({block:'center'})});
 }
 function doDraw3(){
   var pool=drawPool();
   if(pool.length<3){toast('今天可動作的標的不到 3 檔','warn');return}
-  shakeThen(function(){S.three=pick3(pool).map(function(x){return x.id});S.drawn=null;renderDraw();
+  shakeThen(function(){S.cand=null;S.jr=null;
+    S.three=pick3(pool).map(function(x){return x.id});S.drawn=null;renderDraw();
     var c=$('#pg-draw .three');if(c)c.scrollIntoView({block:'center'})});
 }
 
@@ -1116,7 +1327,11 @@ function renderSettings(){
   P.push('<div class="setrow"><button class="btn" id="sGl" type="button">名詞解釋（全部）</button><button class="btn" id="sOnb" type="button">重看導覽</button></div>');
   P.push('<h2>操作回饋</h2><div class="hint">按「跟單」「出場」時，按鈕會變色停一下、下方「模擬倉」分頁會彈動，另外跳一條提示。震動只有 Android 支援——iPhone 的 Safari 沒有這個功能，只會看到變色與彈動。</div>');
   P.push('<div class="setrow" style="flex-wrap:wrap"><button class="btn'+(S.buzz?' pri':'')+'" id="bzz" type="button">震動回饋：'+(S.buzz?'開':'關')+'</button>'
-    +'<button class="btn'+(S.anim?' pri':'')+'" id="banm" type="button">搖籤動畫：'+(S.anim?'開':'關')+'</button></div>');
+    +'<button class="btn'+(S.anim?' pri':'')+'" id="banm" type="button">搖籤動畫：'+(S.anim?'開':'關')+'</button>'
+    +'<button class="btn'+(S.jiao?' pri':'')+'" id="bjia" type="button">擲筊請示：'+(S.jiao?'開':'關')+'</button></div>');
+  P.push('<div class="hint">擲筊是求籤的請示步驟：搖出籤號後先擲筊，<b>聖筊</b>（一平一凸，機率 50%）才算數，'
+    +'笑筊、陰筊就放回重搖。<b>它只決定這一支算不算數，不會改變抽到哪一檔，也不會改籤面</b>——'
+    +'放回重搖是整支換掉，和抽到哪一檔無關，所以分布仍然均勻。關掉就是搖完直接看。</div>');
   P.push('<div class="setrow"><button class="btn'+(S.shake?' pri':'')+'" id="bshk" type="button">搖手機抽籤：'+(S.shake?'開':'關')+'</button></div>');
   P.push('<div class="hint">搖手機只在「求籤」那一頁有效，離開就停止監聽。'
     +(motionNeedsPermission()
@@ -1142,6 +1357,9 @@ function renderSettings(){
     if(S.buzz)buzz([18,45,22]);toast('震動回饋已'+(S.buzz?'開啟':'關閉'),S.buzz?'ok':'warn');renderSettings()});
   $('#banm').addEventListener('click',function(){S.anim=!S.anim;LS.set('sx.anim',S.anim);
     toast('搖籤動畫已'+(S.anim?'開啟':'關閉'),S.anim?'ok':'warn');renderSettings()});
+  $('#bjia').addEventListener('click',function(){S.jiao=!S.jiao;LS.set('sx.jiao',S.jiao);
+    S.cand=null;S.jr=null;
+    toast('擲筊請示已'+(S.jiao?'開啟':'關閉'),S.jiao?'ok':'warn');renderSettings()});
   $('#bshk').addEventListener('click',function(){
     if(S.shake){S.shake=false;LS.set('sx.shake',false);bindShake(false);toast('搖手機抽籤已關閉','warn');renderSettings();return}
     enableShake(renderSettings);          /* 權限一定要在這個點擊事件裡請求，不能延後 */
